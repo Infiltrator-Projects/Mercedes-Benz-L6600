@@ -4,6 +4,14 @@
 
 ![Mercedes-Benz L 6600](previewimage.png)
 
+## History
+
+Mercedes-Benz introduced the **L 6600** in 1950 as the Gaggenau works concentrated on heavy commercial vehicles. Its designation described a payload of 6,600 kg. Under the long bonnet sat the new OM 315, an 8.3-litre six-cylinder diesel producing 145 PS.
+
+The truck appeared at a time when road hauliers were rebuilding long-distance freight services. A platform lorry could carry a full load of its own and pull a drawbar trailer. A tractor unit allowed the operator to leave a semitrailer at a depot for unloading and collect another for the return journey. Several wheelbases and a growing range of specialist bodies extended the same chassis family into construction and refrigerated transport.
+
+In autumn 1954 the model acquired a new name. Although the truck belonged to the 304 series, Mercedes-Benz took the number from its engine and sold it as the **L 315**.
+
 ## Installation
 
 1. [Download 900006600.zip](https://github.com/Infiltrator-Projects/Mercedes-Benz-L6600/raw/refs/heads/main/production/900006600.zip).
