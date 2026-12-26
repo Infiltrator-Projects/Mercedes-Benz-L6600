@@ -206,7 +206,7 @@ def lights(a,b,r,w,h,front=True):
     for d in [-1,1]:
         x=d*w*.81
         if front:
-            box((x,h,b+.026),(.232,.229,.106),'chrome',{(2,1):'head'})
+            grid('head',steps(18,8),S,lambda u,v:(x+.127*v*cos(2*pi*u),h+.127*v*sin(2*pi*u),b+.071-.013*v*v),(0,0,1),lambda u,v:(.5+.481*v*cos(2*pi*u),.5-.481*v*sin(2*pi*u)))
             box((x,h+.157,b+.014),(.134,.065,.06),'amber')
         box((x,r*1.47,a-.02),(.191,.14,.068),'rubber',{(2,-1):'red'})
         if not far:
@@ -217,38 +217,81 @@ def lights(a,b,r,w,h,front=True):
         box((0,r*.88,z+d*.132),(.48,.115,.024),'black',{(2,d):'plate'})
 
 def nosing(z,b,lo,y,w,r,light):
-    # Crown slopes down to the radiator. The bonnet, hinges and side louvres are separate.
-    half=w*(.625 if old else .945)
-    f=y-(.125 if old else .235)
-    slab(z,b,lo,f,half,'ruby',sides('vents') if old else None)
-    grid('ruby',steps(12,3),S,lambda u,v:((2*u-1)*half,f+(y-f)*(1-v)+.043*sin(u*pi),z+(b-z)*v),(0,1,0))
-    for d in [-1,1]:
-        grid('ruby',S,S,lambda u,v:(d*half,f+(1-u)*(y-f)*v,z+(b-z)*u),(d,0,0))
-    if old and not far:
-        # Raised centre hinge, torpedo lamp bowls and a swept front apron
-        for d in [-1,1]:
+    # Cross-sections are swept from the bulkhead to the radiator surround.
+    # Keep the wing tops independent so the tyres and lamp centres stay put.
+    kurz=K=='322-Series'
+    pre=K.startswith('L60')
+    reach=b-z
+    ht=y-(.183 if kurz else .14 if pre else .174)
+    half=w*(.905 if kurz else .615 if pre else .679)
+    shoulder=.16 if kurz else .067 if pre else .151
+    n=steps(12,4)
+    def station(q):
+        crown=y+.034-(y+.034-ht)*(.47*q+.53*q**3)
+        taper=half*(1-(.116 if pre else .084)*q**1.4)
+        return taper,crown,z+q*reach
+    def top(u,q):
+        a,t,s=station(q)
+        v=2*u-1
+        return v*(a-shoulder),t-(.024 if pre else .046)*v*v,s
+    def edge(u,q,d):
+        a,t,s=station(q)
+        return d*(a-shoulder+shoulder*sin(u*pi*.5)),top(1,q)[1]-shoulder*(1-cos(u*pi*.5)),s
+    grid('ruby',steps(16,6),n,top,(0,1,0))
+    for d in (-1,1):
+        grid('ruby',steps(8,3),n,lambda u,q:edge(u,q,d),(d,1,0))
+        def cheek(u,v):
+            a,t,s=edge(1,u,d)
+            return a*(1-.04*v*v),t+(lo-t)*v,s
+        grid('vents' if pre else 'ruby',n,steps(4,2),cheek,(d,0,0))
+        if not far:
+            for j in range(1,len(n)):
+                rod(edge(.75,n[j-1],d),edge(.75,n[j],d),.009,'chrome',5)
+            if not kurz and not pre:
+                for s0 in np.linspace(.16,.52,10):
+                    u,t,a=cheek(s0,.23)
+                    rod((u,t,a),(u-.006*d,t-.142,a-.024),.009,'iron',5)
+        # Blended front mudguard rising around the lamp bowl.
+        def wing(u,v):
+            t=.5-.5*cos(pi*u)
+            return d*w*(.53+.44*t),light+.179+.083*sin(pi*u)+.072*sin(pi*v),b-.031-v*.42*reach
+        grid('ruby',steps(10,4),steps(9,3),wing,(0,1,0))
+        grid('ruby',steps(10,4),steps(6,3),lambda u,v:(wing(u,0)[0],lo-.038+v*(wing(u,0)[1]-lo+.038),b-.031+.026*sin(pi*v)),(0,0,1))
+        grid('ruby',steps(7,3),S,lambda u,v:(wing(1,u)[0],lo+v*(wing(1,u)[1]-lo),wing(1,u)[2]),(d,0,0))
+        if not far:
             x=d*w*.81
-            rod((x,light,b-.154),(x,light,b+.011),.123,'iron',16,True)
-            rod((x,light,b+.007),(x,light,b+.069),.142,'chrome',20,True)
-            rod((x,light-.024,b-.081),(d*w*.73,r*1.09,b-.109),.032,'iron')
-            rod((d*half*.89,f,b+.025),(d*half*.89,r*1.124,b+.025),.021,'chrome')
-            box((d*w*.74,r*1.079,b-.102),(.49,.067,.309),'ruby')
-        rod((0,f+.02,b-.04),(0,f+.161,b-.04),.014,'chrome')
-        for j in range(12):
-            def ring(i):return (.085*cos(i*pi/6),f+.207+.085*sin(i*pi/6),b-.04)
-            rod(ring(j),ring(j+1),.009,'chrome',5)
-        for i in [1,5,9]:rod((0,f+.207,b-.04),ring(i),.008,'chrome',5)
-    h=r*1.14
-    slab(b-.016,b+.029,h,f,half*(.89 if old else .69),'chrome',{(2,1):'grille'})
-    size=min(.29,(f-h)*.75)
-    box((0,(h+f)*.5,b+.045),(size,size,.037),'black',{(2,1):'badge'})
+            rod((x,light,b-.077),(x,light,b+.033),.142,'chrome',24,True)
+            rod((x,light,b+.034),(x,light,b+.056),.131,'rubber',20,True)
+    a,t,s=station(1)
+    def face(u,v):
+        return a*(2*u-1),lo+v*(t-lo-.024*(2*u-1)**2-shoulder*abs(2*u-1)**10),b-.016
+    grid('ruby',steps(16,6),steps(4,2),face,(0,0,1))
+    bottom=r*1.14
+    wide=a*(.856 if kurz else .841 if pre else .881)
+    high=ht-.046
+    def rad(u,v):
+        fl=(2*u-1)
+        x=wide*fl*(1-.133*(2*v-1)**8)
+        return x,bottom+v*(high-bottom),b+.029-.027*fl*fl
+    grid('grille',steps(18,8),steps(10,4),rad,(0,0,1),lambda u,v:(u,1-v))
     if not far:
-        if old:
-            rod((0,y+.01,z),(0,f+.009,b),.011,'chrome')
-            for d in [-1,1]:
-                rod((d*half,light,b-.18),(d*w*.81,light,b+.012),.035,'chrome')
-                for zz in [z+.12,b-.14]:box((d*half,f-.11,zz),(.021,.127,.023),'steel')
-        else:box((0,y-.014,z+.09),(half*1.63,.03,.15),'iron',{(1,1):'vents'})
+        for side in (0,1):
+            for j in range(len(n)-1):
+                rod(rad(n[j],side),rad(n[j+1],side),.016,'chrome',6)
+                rod(rad(side,n[j]),rad(side,n[j+1]),.016,'chrome',6)
+        if pre:rod((0,bottom,b+.038),(0,high,b+.038),.011,'chrome')
+        else:
+            for v in np.linspace(.14,.86,6 if kurz else 4):
+                for i in range(6):
+                    rod(rad(i/6,v),rad((i+1)/6,v),.009,'steel',5)
+        if not kurz:
+            for i in range(1,len(n)):rod(top(.5,n[i-1]),top(.5,n[i]),.009,'chrome',6)
+            rod((0,ht-.03,b-.04),(0,ht+.079,b-.04),.012,'chrome')
+            def ring(i):return (.076*cos(i*pi/8),ht+.14+.076*sin(i*pi/8),b-.04)
+            for i in range(16):rod(ring(i),ring(i+1),.008,'chrome',5)
+            for i in (4,9,15):rod((0,ht+.14,b-.04),ring(i),.008,'chrome',5)
+    size=min(.27,(high-bottom)*.65)
+    box((0,(high+bottom)*.5,b+.049),(size,size,.035),'iron',{(2,1):'badge'})
 
 def cabin(a,b,w,y,h,first,passengers=True,openroof=False,trailer=False):
     # Front glazing leans in at the roof. Side bays follow the door pitch.
@@ -594,7 +637,7 @@ def truck(tr,level):
             slab(fuel-.36,fuel+.36,.48,.91,.206,'iron',sides('shutter'),-w+.35)
     wheels(ax,r,w,not van or K.endswith('611'))
 
-def construct(k,v,level):
+def base_shape(k,v,level):
     global group,far,groups,tiny,key
     group='body';groups=defaultdict(list);key=k
     far=level.startswith('lod');tiny=level=='lod2'
@@ -703,3 +746,7 @@ def equipment(a,b,t,w,kind,level):
         rod((0,t+1.698,b-.312),(.524,t+2.087,mid),.129,'ruby',n,True)
         rod((.524,t+2.087,mid),(.633,t+.912,b-.738),.082,'steel',n,True)
         for d in [-1,1]:rod((.633,t+.912,b-.738),(.633+d*.271,t+.493,b-.738),.062,'iron',6)
+
+def construct(k, v, level):
+    from refit import refit
+    return refit(k, level, base_shape(k, v, level))

@@ -14,8 +14,8 @@ In autumn 1954 the model acquired a new name. Although the truck belonged to the
 
 ## Installation
 
-1. [Download 900006600.zip](https://github.com/Infiltrator-Projects/Mercedes-Benz-L6600/raw/refs/heads/main/production/900006600.zip).
-2. Extract the ZIP into `SovietRepublic/media_soviet/workshop_wip/`.
+1. [Download 900006600.tar.xz](https://github.com/Infiltrator-Projects/Mercedes-Benz-L6600/raw/refs/heads/main/production/900006600.tar.xz).
+2. Extract the archive into `SovietRepublic/media_soviet/workshop_wip/`.
 3. Check that the file is at `workshop_wip/900006600/workshopconfig.ini`.
 
 ## Vehicles
